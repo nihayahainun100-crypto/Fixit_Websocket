@@ -20,10 +20,8 @@ const bookings = [];
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
-  // Kirim riwayat pengumuman awal
   socket.emit('announcement:history', announcements);
 
-  // Terima event ketika ada pengumuman baru dari client
   socket.on('announcement:send', (data) => {
     console.log(
       'New announcement from',
@@ -40,11 +38,9 @@ io.on('connection', (socket) => {
 
     announcements.push(announcement);
 
-    // Broadcast ke semua client lain (kecuali pengirim)
     socket.broadcast.emit('announcement:received', announcement);
   });
 
-  // Terima event ketika ada booking baru dari customer
   socket.on('booking:send', (data) => {
     console.log(
       'New booking from',
@@ -63,11 +59,9 @@ io.on('connection', (socket) => {
 
     bookings.push(booking);
 
-    // Broadcast ke semua client lain (teknisi akan memfilter berdasarkan technician_id)
     socket.broadcast.emit('booking:received', booking);
   });
 
-  // Terima event update status booking dari teknisi
   socket.on('booking:update', (data) => {
     console.log(
       'Booking update for',
@@ -76,22 +70,18 @@ io.on('connection', (socket) => {
       data.status
     );
 
-    // Broadcast ke semua client lain (customer akan memfilter berdasarkan user_id/booking_id)
     socket.broadcast.emit('booking:updated', data);
   });
 
-  // Event ketika client terputus
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
 });
 
-// Endpoint sederhana untuk cek server
 app.get('/', (req, res) => {
   res.send('Realtime Announcement Server is running.');
 });
 
-// Jalankan server
 server.listen(PORT, () => {
   console.log('Server listening on port', PORT);
 });
